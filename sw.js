@@ -1,5 +1,5 @@
-// Network-First Offline Service Worker for kubeki PWA (v60)
-const CACHE_NAME = "kubeki-mobile-v60";
+// Network-First Offline Service Worker for kubeki PWA (v61)
+const CACHE_NAME = "kubeki-mobile-v61";
 const ASSETS = [
   "./",
   "./index.html",

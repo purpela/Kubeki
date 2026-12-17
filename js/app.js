@@ -2601,24 +2601,13 @@
     document.getElementById("b-open-rules").onclick = () => { renderHandbook(); switchTab("handbook"); };
     document.getElementById("b-shake-toggle").onclick = async () => {
       const curOn = state.store.settings.shake_to_roll !== false;
-      const needPerm = NEEDS_IOS_MOTION_PERM && !iosMotionGranted;
-      if (needPerm) {
-        try {
-          const perm = await DeviceMotionEvent.requestPermission();
-          if (perm !== "granted") { showToast("Нет доступа к датчику движения"); return; }
-          iosMotionGranted = true;
-          state.store.settings.shake_to_roll = true;
-          haptic(12); persist(); renderBattle();
-          showToast("Датчик iPhone активен — потряси!");
-          return;
-        } catch (_) {
-          showToast("Не удалось запросить датчик");
-          return;
-        }
+      if (NEEDS_IOS_MOTION_PERM && !iosMotionGranted) {
+        await requestIosMotionPermission();
+        return;
       }
       const next = !curOn;
       state.store.settings.shake_to_roll = next;
-      haptic(10); persist(); renderBattle();
+      haptic(10); persist(); renderBattle(); renderDice();
       showToast(next ? "Тряска → d20: ВКЛ" : "Тряска → d20: ВЫКЛ");
     };
 
@@ -2778,7 +2767,9 @@
           </div>
         `).join("")}
       </div>
-      <div style="font-size:10px;color:var(--text-muted);text-align:center">Потряси телефон — бросить ${hasPool ? esc(poolFormula()) : `d${state.diceFocus}`} · На других экранах — быстрый d20</div>
+      ${NEEDS_IOS_MOTION_PERM && !iosMotionGranted && state.store.settings.shake_to_roll !== false
+        ? `<button class="btn btn-sm btn-gold" id="d-ios-motion" type="button" style="width:100%">Разрешить броски тряской (iPhone)</button>`
+        : `<div style="font-size:10px;color:var(--text-muted);text-align:center">Потряси телефон — бросить ${hasPool ? esc(poolFormula()) : `d${state.diceFocus}`} · На других экранах — быстрый d20</div>`}
 
       ${state.rollHistory.length > 0 ? `
       <div class="panel">
@@ -2803,6 +2794,8 @@
     document.getElementById("d-bp").onclick = () => { state.diceBonus += 1; haptic(8); renderDice(); };
     document.getElementById("d-pick-w").onclick = openWeaponPickerModal;
     const dWAtk = document.getElementById("d-w-atk");
+    const dIosM = document.getElementById("d-ios-motion");
+    if (dIosM) dIosM.onclick = () => { requestIosMotionPermission(); };
     if (dWAtk) dWAtk.onclick = () => rollWeaponAttack(actW, c);
     const dWDmg = document.getElementById("d-w-dmg");
     if (dWDmg) dWDmg.onclick = () => rollWeaponDamage(actW, c);
@@ -5737,19 +5730,76 @@
     }
   }
 
-  // Real smartphone accelerometer shake detection (Android + iOS DeviceMotionEvent)
-  let lastAcc = null;
-  window.addEventListener("devicemotion", (e) => {
+  // Real smartphone accelerometer shake detection (Android + iOS 60Hz CoreMotion)
+  let motionListenerBound = false;
+  let shakePrev = null;
+  let shakePrevTs = 0;
+
+  function onDeviceMotion(e) {
     if (state.store.settings.shake_to_roll === false) return;
-    const acc = e.accelerationIncludingGravity || e.acceleration;
-    if (!acc || acc.x === null) return;
-    const ax = acc.x || 0, ay = acc.y || 0, az = acc.z || 0;
-    if (lastAcc) {
-      const delta = Math.hypot(ax - lastAcc.x, ay - lastAcc.y, az - lastAcc.z);
-      if (delta > 19.5) triggerShakeRoll();
+    // 1) Gravity-free linear acceleration (ideal for iPhone 60Hz CoreMotion)
+    const lin = e.acceleration;
+    if (lin && typeof lin.x === "number" && (lin.x !== 0 || lin.y !== 0 || lin.z !== 0)) {
+      const linMag = Math.hypot(lin.x || 0, lin.y || 0, lin.z || 0);
+      if (linMag > 13.5) {
+        triggerShakeRoll();
+        return;
+      }
     }
-    lastAcc = { x: ax, y: ay, z: az };
-  }, { passive: true });
+    // 2) Fallback: g-force spike + 70ms windowed delta (works on both 15Hz Android & 60Hz iOS)
+    const g = e.accelerationIncludingGravity;
+    if (!g || g.x === null || g.x === undefined) return;
+    const gx = g.x || 0, gy = g.y || 0, gz = g.z || 0;
+    const gMag = Math.hypot(gx, gy, gz);
+    if (Math.abs(gMag - 9.81) > 12.5) {
+      triggerShakeRoll();
+      return;
+    }
+    const now = performance.now();
+    if (shakePrev && now - shakePrevTs >= 70) {
+      const delta = Math.hypot(gx - shakePrev.x, gy - shakePrev.y, gz - shakePrev.z);
+      shakePrev = { x: gx, y: gy, z: gz };
+      shakePrevTs = now;
+      if (delta > 14.5) triggerShakeRoll();
+    } else if (!shakePrev) {
+      shakePrev = { x: gx, y: gy, z: gz };
+      shakePrevTs = now;
+    }
+  }
+
+  function attachDeviceMotionListener() {
+    if (motionListenerBound) {
+      window.removeEventListener("devicemotion", onDeviceMotion);
+    }
+    window.addEventListener("devicemotion", onDeviceMotion, { passive: true });
+    motionListenerBound = true;
+  }
+
+  async function requestIosMotionPermission() {
+    if (!NEEDS_IOS_MOTION_PERM) {
+      iosMotionGranted = true;
+      attachDeviceMotionListener();
+      return true;
+    }
+    try {
+      const perm = await DeviceMotionEvent.requestPermission();
+      if (perm !== "granted") {
+        showToast("Доступ запрещён — переоткрой приложение и нажми «Разрешить»");
+        return false;
+      }
+      iosMotionGranted = true;
+      state.store.settings.shake_to_roll = true;
+      attachDeviceMotionListener();
+      haptic(12); persist(); renderBattle(); renderDice();
+      showToast("Датчик iPhone активен — потряси!");
+      return true;
+    } catch (_) {
+      showToast("Не удалось запросить датчик iPhone");
+      return false;
+    }
+  }
+
+  attachDeviceMotionListener();
 
   window.addEventListener("message", (e) => {
     const m = e.data;
