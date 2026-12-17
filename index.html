@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090412">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="kubeki">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <title>kubeki</title>
+  <link rel="stylesheet" href="./styles.css?v=58">
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <!-- Global 2D Pixel FX Overlay (Tab Delete Explosion & Tab Add Puff) -->
+  <div id="fx-2d-overlay" class="fx-2d-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Soft Top Bar -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="top-menu-btn" class="top-icon-btn" type="button" aria-label="Открыть меню" aria-expanded="false">
+          <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6.5" x2="20" y2="6.5"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17.5" x2="20" y2="17.5"/>
+          </svg>
+        </button>
+        <button id="top-profile-btn" class="brand-strip" type="button" aria-label="Выбрать персонажа" aria-haspopup="menu" aria-expanded="false">
+          <span id="top-slot-num" class="slot-tag">1</span>
+          <span id="top-class" class="brand-class">Воин · Ур.1</span>
+          <span class="dd-chev" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div id="profile-dropdown" class="profile-dropdown" role="menu"></div>
+      <div class="top-right">
+        <button id="top-insp-btn" class="insp-btn" type="button" aria-label="Вдохновение мастера">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9"/>
+          </svg>
+          <span>ВДХ</span>
+        </button>
+        <button id="top-style-btn" class="top-icon-btn" type="button" aria-label="Стиль и настройки" title="Стиль и настройки">
+          <svg class="ico-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Screen Area -->
+    <main class="main-scroll" id="main-scroll">
+      <section id="view-battle" class="view active"></section>
+      <section id="view-dice" class="view"></section>
+      <section id="view-gear" class="view"></section>
+      <section id="view-inventory" class="view"></section>
+      <section id="view-character" class="view"></section>
+      <section id="view-handbook" class="view"></section>
+      <section id="view-settings" class="view"></section>
+    </main>
+
+    <!-- 5-Tab Soft Bottom Bar -->
+    <nav class="tab-bar" role="tablist" aria-label="Разделы">
+      <div id="tab-theme-fx" class="tab-theme-fx" aria-hidden="true"></div>
+      <button class="tab-btn active" data-tab="battle" type="button">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 17L4 7V4h3l10 10M13 19l6-6M16 16l4 4M10 17L20 7V4h-3L7 14M11 19l-6-6M8 16l-4 4"/>
+        </svg>
+        <span class="tab-lbl">Бой</span>
+      </button>
+      <button class="tab-btn" data-tab="dice" type="button">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/>
+          <polygon points="12 2 17 10 7 10"/>
+          <polygon points="7 10 17 10 12 18"/>
+        </svg>
+        <span class="tab-lbl">Кубы</span>
+      </button>
+      <button class="tab-btn" data-tab="gear" type="button">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/>
+          <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/>
+          <path d="M9 8h6M9 11h4"/>
+        </svg>
+        <span class="tab-lbl">Снар.</span>
+      </button>
+      <button class="tab-btn" data-tab="inventory" type="button">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 10a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/>
+          <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+        </svg>
+        <span class="tab-lbl">Сумка</span>
+      </button>
+      <button class="tab-btn" data-tab="character" type="button">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/>
+          <circle cx="12" cy="10" r="2.2"/>
+        </svg>
+        <span class="tab-lbl">Перс</span>
+      </button>
+      <button class="tab-btn" data-tab="handbook" type="button">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/>
+          <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>
+        </svg>
+        <span class="tab-lbl">Справ.</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Slide-Out Side Menu Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true">
+    <aside id="side-drawer" class="side-drawer" role="navigation" aria-label="Меню">
+      <div class="drawer-head">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span class="drawer-brand">kubeki</span>
+          <button id="drawer-battle-btn" class="btn btn-sm btn-bare" type="button" style="display:none;padding:3px 8px;font-size:11px">← Бой</button>
+        </div>
+        <button id="drawer-close" class="top-icon-btn" type="button" aria-label="Закрыть меню">✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Modal Bottom Sheet -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modal-sheet" class="modal-sheet"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="tab-remove-hint" class="tab-remove-hint" aria-hidden="true">↑ Потяни вверх, чтобы убрать</div>
+  <div id="tab-drop-zone" class="tab-drop-zone" aria-hidden="true">↓ Отпусти здесь, чтобы добавить в нижнее меню</div>
+  <canvas id="wave-canvas"></canvas>
+  <input id="json-import-input" type="file" accept=".json,application/json" style="display:none">
+
+  <script src="./js/classes_5e.js?v=53"></script>
+  <script src="./js/subclass_features_5e.js?v=59"></script>
+  <script src="./js/subclasses_5e.js?v=59"></script>
+  <script src="./js/dnd_rules.js?v=53"></script>
+  <script src="./js/spells_5e.js?v=53"></script>
+  <script src="./js/spell_descriptions_5e.js?v=53"></script>
+  <script src="./js/races_5e.js?v=53"></script>
+  <script src="./js/dnd_handbook.js?v=58"></script>
+  <script src="./js/srd_compendium.js?v=58"></script>
+  <script src="./js/themes_fx.js?v=58"></script>
+  <script src="./js/app.js?v=60"></script>
+</body>
+</html>

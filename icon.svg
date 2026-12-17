@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#301754"/>
+      <stop offset="55%" stop-color="#130824"/>
+      <stop offset="100%" stop-color="#06020d"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3e8ff"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#9333ea" stroke-width="6" stroke-dasharray="10 14" opacity="0.65"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#c084fc" stroke-width="2" opacity="0.35"/>
+  <!-- Faceted d20 -->
+  <polygon points="256,92 396,174 396,338 256,420 116,338 116,174" fill="#1d0e33" stroke="url(#accent)" stroke-width="10" stroke-linejoin="round"/>
+  <polygon points="256,92 338,210 174,210" fill="#c084fc" fill-opacity="0.28" stroke="#e9d5ff" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="174,210 338,210 256,352" fill="#9333ea" fill-opacity="0.38" stroke="#f3e8ff" stroke-width="6" stroke-linejoin="round"/>
+  <line x1="116" y1="174" x2="174" y2="210" stroke="#c084fc" stroke-width="5"/>
+  <line x1="396" y1="174" x2="338" y2="210" stroke="#c084fc" stroke-width="5"/>
+  <line x1="116" y1="338" x2="174" y2="210" stroke="#c084fc" stroke-width="5"/>
+  <line x1="396" y1="338" x2="338" y2="210" stroke="#c084fc" stroke-width="5"/>
+  <line x1="116" y1="338" x2="256" y2="352" stroke="#c084fc" stroke-width="5"/>
+  <line x1="396" y1="338" x2="256" y2="352" stroke="#c084fc" stroke-width="5"/>
+  <line x1="256" y1="420" x2="256" y2="352" stroke="#c084fc" stroke-width="5"/>
+  <text x="256" y="278" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="800" font-size="74" fill="#faf5ff">20</text>
+</svg>
